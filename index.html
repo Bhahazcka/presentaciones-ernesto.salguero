@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capacitación HGW | Ernesto Salguero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#021a0c; --deep:#04371a; --leaf:#2fd35b; --lime:#a6ff5c; --mint:#e6ffe9; --silver:#c9d6cd; --gold:#ffe38a;
+  --head:"Fraunces",Georgia,serif; --body:"Sora",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--mint);font-family:var(--body);overflow:hidden}
+#stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#0b6b2f 0%,var(--deep) 38%,var(--bg) 78%)}
+/* haces de luz giratorios */
+.beams{position:absolute;left:50%;top:-30%;width:220vmax;height:220vmax;margin-left:-110vmax;
+  background:repeating-conic-gradient(from 0deg,rgba(166,255,92,.16) 0 6deg,transparent 6deg 24deg);
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);
+  animation:spin 70s linear infinite;mix-blend-mode:screen}
+.beams.b2{animation-duration:110s;animation-direction:reverse;opacity:.6;transform:scale(1.2)}
+@keyframes spin{to{transform:rotate(360deg)}}
+canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.65) 100%)}
+.content{position:relative;z-index:5;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3vh;padding:1.5vh 4vw 15vh;text-align:center}
+.logo{height:clamp(84px,17vh,150px);width:auto;flex:none;filter:drop-shadow(0 0 14px rgba(120,255,150,.9)) drop-shadow(0 0 40px rgba(47,211,91,.75));animation:float 5s ease-in-out infinite}
+.logo-fallback{font-family:var(--head);font-weight:900;font-size:clamp(40px,8vh,80px);letter-spacing:.06em;color:var(--silver);text-shadow:0 0 30px var(--leaf)}
+@keyframes float{50%{transform:translateY(-8px)}}
+.badge{border:1px solid rgba(166,255,92,.5);background:rgba(10,70,30,.55);backdrop-filter:blur(6px);color:var(--lime);
+  padding:.55em 1.3em;border-radius:99px;font-weight:700;font-size:clamp(12px,1.9vh,17px);box-shadow:0 0 26px rgba(47,211,91,.35)}
+h1{font-family:var(--head);font-weight:900;line-height:1.02;font-size:clamp(28px,5.6vh,64px);max-width:15em;text-wrap:balance}
+h1 span{display:block;background:linear-gradient(90deg,#8dff5a,#2fd35b,#d8ff8a,#2fd35b,#8dff5a);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite;filter:drop-shadow(0 0 16px rgba(47,211,91,.5))}
+@keyframes shine{to{background-position:250% 0}}
+.sub{color:#b5e8c0;font-size:clamp(12px,2vh,18px);max-width:34em;line-height:1.5}
+.host{display:flex;align-items:center;gap:1.2em;margin-top:.4vh}
+.photo{position:relative;flex:none;width:clamp(76px,14vh,140px);aspect-ratio:1;border-radius:50%;padding:4px;
+  background:conic-gradient(from 0deg,#2fd35b,#e6ffe9,#2fd35b,#0b6b2f,#2fd35b);animation:spin 6s linear infinite;
+  box-shadow:0 0 40px rgba(47,211,91,.8),0 0 90px rgba(47,211,91,.4)}
+.photo>div{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#0b3d1c;animation:spin 6s linear infinite reverse}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.who{text-align:left}
+.who b{display:block;font-family:var(--head);font-size:clamp(20px,3.8vh,38px);font-weight:800;color:#fff;text-shadow:0 0 18px rgba(47,211,91,.7)}
+.who small{display:block;color:var(--lime);font-size:clamp(11px,1.8vh,16px);font-weight:600;margin-top:.2em}
+.when{font-size:clamp(11px,1.8vh,15px);color:var(--silver);margin-top:.4vh}
+/* contador */
+.clock{position:relative;display:grid;place-items:center;margin-top:1.2vh;padding:0 1.2vh}
+.clock svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.clock .tr{fill:none;stroke:rgba(255,255,255,.08);stroke-width:3}
+.clock .pr{fill:none;stroke:url(#g);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 8px #2fd35b)}
+.digits{display:flex;align-items:center;gap:.15em;padding:.1em .45em;font-family:var(--head);font-weight:900;font-size:clamp(48px,12vh,130px);line-height:1;
+  color:#fff;text-shadow:0 0 18px #2fd35b,0 0 50px #2fd35b;font-variant-numeric:tabular-nums}
+.digits i{font-style:normal;color:var(--lime);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.label{position:relative;z-index:2;font-weight:700;letter-spacing:.04em;color:var(--gold);font-size:clamp(12px,2.1vh,19px);text-shadow:0 0 14px rgba(255,227,138,.6)}
+.pulse{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.cta{display:none;margin-top:1vh;padding:.9em 2em;border-radius:99px;background:linear-gradient(135deg,#a6ff5c,#2fd35b);color:#032a12;font:700 clamp(14px,2.2vh,20px) var(--body);
+  text-decoration:none;box-shadow:0 0 40px rgba(166,255,92,.8);animation:pulse 1s ease-in-out infinite}
+/* público aplaudiendo */
+.crowd{position:absolute;left:0;right:0;bottom:0;height:17vh;z-index:4;display:flex;justify-content:space-around;align-items:flex-end;pointer-events:none;
+  background:linear-gradient(transparent,rgba(0,12,4,.9) 70%)}
+.p{position:relative;width:clamp(34px,5.4vh,64px);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;animation:bob var(--d,.5s) ease-in-out infinite alternate;animation-delay:var(--o,0s)}
+.p .h{width:44%;aspect-ratio:1;border-radius:50%;background:var(--c)}
+.p .b{width:100%;height:52%;margin-top:3%;border-radius:50% 50% 0 0/70% 70% 0 0;background:var(--c)}
+.p .a{position:absolute;bottom:34%;width:11%;height:38%;border-radius:99px;background:var(--c);transform-origin:50% 100%}
+.p .a.l{left:20%;animation:clapL var(--d,.5s) ease-in-out infinite alternate;animation-delay:var(--o,0s)}
+.p .a.r{right:20%;animation:clapR var(--d,.5s) ease-in-out infinite alternate;animation-delay:var(--o,0s)}
+@keyframes bob{to{transform:translateY(-9px)}}
+@keyframes clapL{from{transform:rotate(-20deg)}to{transform:rotate(26deg)}}
+@keyframes clapR{from{transform:rotate(20deg)}to{transform:rotate(-26deg)}}
+/* entrada */
+#gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 50% 40%,#0b6b2f,#021a0c 70%);padding:6vw}
+#gate button{margin-top:1.4em;padding:1em 2.4em;border:0;border-radius:99px;cursor:pointer;font:700 clamp(15px,2.4vh,21px) var(--body);
+  background:linear-gradient(135deg,#a6ff5c,#2fd35b);color:#032a12;box-shadow:0 0 50px rgba(166,255,92,.8);animation:pulse 1.2s infinite}
+#gate h2{font-family:var(--head);font-size:clamp(26px,5vh,52px);max-width:14em;margin:0 auto}
+#gate p{color:#b5e8c0;margin-top:.6em}
+#mute{position:fixed;top:14px;right:14px;z-index:20;width:44px;height:44px;border-radius:50%;border:1px solid rgba(166,255,92,.5);background:rgba(4,55,26,.7);color:#fff;font-size:20px;cursor:pointer}
+#mute:focus-visible,#gate button:focus-visible,.cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#flash{position:fixed;inset:0;z-index:30;background:#fff;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.beams,.photo,.photo>div,h1 span,.logo{animation:none}}
+@media (max-height:760px){.sub{display:none}}
+@media (max-height:600px){.badge{display:none}}
+</style>
+</head>
+<body>
+<div id="gate">
+  <div>
+    <h2>Capacitación en herramientas de ventas y afiliaciones</h2>
+    <p>Activa el sonido para vivir la intro completa.</p>
+    <button id="go">Entrar a la capacitación</button>
+  </div>
+</div>
+
+<button id="mute" aria-label="Silenciar o activar sonido">🔊</button>
+<div id="flash"></div>
+
+<div id="stage">
+  <div class="beams"></div><div class="beams b2"></div>
+  <canvas id="fx"></canvas>
+  <div class="vignette"></div>
+
+  <main class="content">
+    <img class="logo" src="logo.png" alt="Logo HGW" onerror="this.outerHTML='<div class=logo-fallback>HGW</div>'">
+    <div class="badge">🌎 Atención Distribuidores Independientes de HGW</div>
+    <h1>Llegó el momento de <span>potenciar tu negocio digital</span></h1>
+    <p class="sub">Aprende a usar las herramientas digitales de ventas y afiliaciones y sácales todo su potencial.</p>
+
+    <div class="host">
+      <div class="photo"><div><img src="ernesto.jpg" alt="Ernesto Salguero" onerror="this.parentNode.textContent='ES'"></div></div>
+      <div class="who"><b>Ernesto Salguero</b><small>Capacitación especial para tu equipo</small></div>
+    </div>
+    <p class="when">Lunes 30 de noviembre, 21:00 (hora Bolivia), por Google Meet</p>
+
+    <div class="label" id="lbl">La capacitación comienza en</div>
+    <div class="clock" id="clock">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="g"><stop offset="0" stop-color="#a6ff5c"/><stop offset="1" stop-color="#2fd35b"/></linearGradient></defs>
+        <rect class="tr" x="1" y="1" width="98" height="98" rx="18" vector-effect="non-scaling-stroke" pathLength="100"/>
+        <rect class="pr" id="pr" x="1" y="1" width="98" height="98" rx="18" vector-effect="non-scaling-stroke" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/>
+      </svg>
+      <div class="digits" role="timer" aria-live="off"><span id="mm">10</span><i>:</i><span id="ss">00</span></div>
+    </div>
+    <a class="cta" id="cta" href="#" target="_blank" rel="noopener">Entrar a Google Meet ahora</a>
+  </main>
+
+  <div class="crowd" id="crowd" aria-hidden="true"></div>
+</div>
+
+<script>
+/* ====== CONFIGURA AQUÍ ====== */
+const MEET_URL = "#";          // pega aquí el enlace de Google Meet
+const MINUTES  = +(new URLSearchParams(location.search).get("min")) || 10; // prueba: ?min=1
+/* ============================ */
+
+const $ = id => document.getElementById(id);
+const stage = $("stage");
+
+/* público aplaudiendo */
+(function(){
+  const cols=["#0a2a14","#0d3a1b","#07200f","#0f4a22","#0a331a"], el=$("crowd"), n=Math.min(18,Math.floor(innerWidth/70));
+  for(let i=0;i<n;i++){
+    const p=document.createElement("div");p.className="p";
+    p.style.cssText=`--c:${cols[i%cols.length]};--d:${.38+Math.random()*.3}s;--o:-${Math.random()}s;margin-bottom:${Math.random()*14-6}px`;
+    p.innerHTML='<div class="a l"></div><div class="a r"></div><div class="h"></div><div class="b"></div>';
+    el.appendChild(p);
+  }
+})();
+
+/* partículas: hojas y destellos + confeti */
+const cv=$("fx"),cx=cv.getContext("2d");let W,H,parts=[],conf=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener("resize",rs);
+for(let i=0;i<70;i++)parts.push(mk(true));
+function mk(init){const leaf=Math.random()<.45;return{x:Math.random()*W,y:init?Math.random()*H:H+20,r:leaf?6+Math.random()*9:1+Math.random()*2.5,
+  vy:-(.3+Math.random()*.9),vx:(Math.random()-.5)*.5,rot:Math.random()*6,vr:(Math.random()-.5)*.03,leaf,a:.25+Math.random()*.6,t:Math.random()*9}}
+function burst(){for(let i=0;i<220;i++)conf.push({x:W/2,y:H*.45,vx:(Math.random()-.5)*18,vy:-Math.random()*16-4,r:4+Math.random()*6,
+  c:["#a6ff5c","#2fd35b","#ffe38a","#ffffff","#c9d6cd"][i%5],rot:Math.random()*6,vr:(Math.random()-.5)*.3,life:1})}
+(function loop(){
+  cx.clearRect(0,0,W,H);
+  parts.forEach((p,i)=>{p.x+=p.vx+Math.sin(p.t+=.02)*.4;p.y+=p.vy;p.rot+=p.vr;
+    if(p.y<-20)parts[i]=mk(false);
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.globalAlpha=p.a*(.6+.4*Math.sin(p.t*3));
+    if(p.leaf){cx.fillStyle="#3fe06c";cx.beginPath();cx.ellipse(0,0,p.r,p.r/2.2,0,0,6.3);cx.fill()}
+    else{cx.shadowColor="#a6ff5c";cx.shadowBlur=14;cx.fillStyle="#eaffd0";cx.beginPath();cx.arc(0,0,p.r,0,6.3);cx.fill()}
+    cx.restore()});
+  conf=conf.filter(c=>c.life>0);
+  conf.forEach(c=>{c.x+=c.vx;c.y+=c.vy;c.vy+=.35;c.vx*=.99;c.rot+=c.vr;c.life-=.007;
+    cx.save();cx.translate(c.x,c.y);cx.rotate(c.rot);cx.globalAlpha=Math.max(c.life,0);cx.fillStyle=c.c;cx.fillRect(-c.r,-c.r/2,c.r*2,c.r);cx.restore()});
+  requestAnimationFrame(loop);
+})();
+
+/* ===== AUDIO (sintetizado, sin archivos) ===== */
+let AC,master,muted=false,timerSched,nextT=0,step=0,voiceT;
+const BPM=122,SP=60/BPM/4;
+const CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];          // Am F C G
+const BASS=[45,41,36,43];
+const mf=n=>440*Math.pow(2,(n-69)/12);
+function env(g,t,a,d,v){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function tone(f,t,dur,type,v,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(dest||master);env(g,t,.01,dur,v);o.start(t);o.stop(t+dur+.05)}
+function noiseBuf(){const b=AC.createBuffer(1,AC.sampleRate*1.5,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+let NB;
+function noise(t,dur,freq,q,v,type){const s=AC.createBufferSource();s.buffer=NB;const f=AC.createBiquadFilter();f.type=type||"bandpass";f.frequency.value=freq;f.Q.value=q;
+  const g=AC.createGain();s.connect(f);f.connect(g);g.connect(master);env(g,t,.003,dur,v);s.start(t,Math.random());s.stop(t+dur+.05)}
+function kick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.14);o.connect(g);g.connect(master);env(g,t,.003,.22,.9);o.start(t);o.stop(t+.3)}
+function seq(s,t){
+  const bar=Math.floor(s/16)%4,k=s%16;
+  if(k%4===0)kick(t);
+  if(k%4===2)noise(t,.05,9000,1,.18,"highpass");
+  if(k===4||k===12){noise(t,.12,1500,.8,.5);noise(t+.012,.1,2800,.8,.3)}      // palmada
+  if(k===0)CH[bar].forEach(n=>{tone(mf(n),t,SP*15,"sawtooth",.05);tone(mf(n+12),t,SP*15,"triangle",.05)});
+  if(k%2===0||k===3||k===11){tone(mf(BASS[bar]+(k%4===2?12:0)),t,SP*1.6,"square",.09)}
+  const arp=CH[bar][(k>>1)%3]+12*((k>>3)+1);
+  if(k%2===0)tone(mf(arp+12),t,SP*1.8,"triangle",.07);
+}
+function sched(){while(nextT<AC.currentTime+.25){seq(step++,nextT);nextT+=SP}}
+function applause(){ // ráfagas de aplausos
+  if(!AC)return;const t=AC.currentTime;
+  for(let i=0;i<70;i++)noise(t+Math.random()*3.2,.04+Math.random()*.05,1200+Math.random()*3500,1.2,.05+Math.random()*.06);
+  noise(t,3.4,3000,.5,.05,"bandpass");
+}
+const PHRASES=["¡Bienvenidos distribuidores de HGW!","¡Prepárate, esta capacitación va a cambiar tu negocio!","¡Tú puedes lograrlo!","¡Vamos por todo, equipo!","¡El éxito empieza hoy!","¡Potencia tus ventas y tus afiliaciones!","¡Vamos equipo, ya casi comenzamos!"];
+let pi=0;
+const LAT=["es-MX","es-US","es-419","es-CO","es-AR","es-CL","es-PE","es-VE","es-BO","es-UY","es-EC"];
+function latamVoice(){
+  const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)&&!/es[-_]ES/i.test(v.lang));
+  const pref=/(Dalia|Sabina|Paulina|Monica|Mónica|Google español de Estados Unidos|Google español \(Latinoamérica\)|Paloma|Salome|Salomé|Jorge|Raul|Raúl)/i;
+  return vs.find(v=>pref.test(v.name))||LAT.map(l=>vs.find(v=>v.lang.replace("_","-")===l)).find(Boolean)||vs[0]||null;
+}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+function speak(txt){
+  if(muted||!window.speechSynthesis)return;
+  const u=new SpeechSynthesisUtterance(txt.replace(/HGW/g,"Ache Ge Doble U")),v=latamVoice();
+  if(v){u.voice=v;u.lang=v.lang}else u.lang="es-MX";
+  u.rate=1.02;u.pitch=1.1;u.volume=.9;speechSynthesis.speak(u);
+}
+function startAudio(){
+  AC=new (window.AudioContext||window.webkitAudioContext)();NB=noiseBuf();
+  master=AC.createGain();master.gain.value=.8;
+  const comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination);
+  nextT=AC.currentTime+.1;timerSched=setInterval(sched,60);
+  setTimeout(applause,600);setInterval(applause,14000);
+  setTimeout(()=>speak(PHRASES[pi++]),1500);
+  voiceT=setInterval(()=>speak(PHRASES[pi++%PHRASES.length]),22000);
+}
+$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊";if(AC)master.gain.value=muted?0:.8;if(muted)speechSynthesis&&speechSynthesis.cancel()};
+
+/* ===== CUENTA REGRESIVA ===== */
+let end,tick;
+const total=MINUTES*60000;
+function start(){
+  end=Date.now()+total;
+  tick=setInterval(update,200);update();
+}
+function update(){
+  const left=Math.max(0,end-Date.now()),s=Math.ceil(left/1000);
+  $("mm").textContent=String(Math.floor(s/60)).padStart(2,"0");
+  $("ss").textContent=String(s%60).padStart(2,"0");
+  $("pr").style.strokeDashoffset=100*(1-left/total);
+  if(left<=60000)$("clock").classList.add("pulse");
+  if(s<=10&&s>0&&muted===false&&AC&&$("ss").dataset.l!==String(s)){$("ss").dataset.l=s;tone(880,AC.currentTime,.25,"sine",.3)}
+  if(left===0){clearInterval(tick);finish()}
+}
+function finish(){
+  $("lbl").textContent="¡Comenzamos! Entra ahora";
+  $("clock").classList.remove("pulse");
+  const c=$("cta");c.style.display="inline-block";c.href=MEET_URL;
+  const f=$("flash");f.style.transition="none";f.style.opacity=.9;requestAnimationFrame(()=>{f.style.transition="opacity 1.2s";f.style.opacity=0});
+  burst();setTimeout(burst,700);setTimeout(burst,1500);
+  if(AC){applause();setTimeout(applause,2500);
+    [523,659,784,1047].forEach((n,i)=>tone(n,AC.currentTime+i*.12,1.2,"triangle",.25));}
+  speak("¡Comenzamos! ¡Bienvenidos a la capacitación!");
+}
+$("go").onclick=()=>{
+  $("gate").style.transition="opacity .8s";$("gate").style.opacity=0;setTimeout(()=>$("gate").remove(),800);
+  startAudio();start();
+  if(document.documentElement.requestFullscreen&&innerWidth>900){/* pantalla completa opcional: descomenta */ /* document.documentElement.requestFullscreen().catch(()=>{}) */}
+};
+</script>
+</body>
+</html>
